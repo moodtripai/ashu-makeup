@@ -1,0 +1,28 @@
+name: Add favicon links
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  add-favicon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Insert favicon links
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text()
+          if 'rel="icon"' not in s:
+              snippet = '  <link rel="icon" href="/favicon.ico" sizes="any">\n  <link rel="icon" type="image/png" href="/favicon.png">\n  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">\n  <link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
+              marker = '<link rel="canonical" href="https://ashusmakeupstudio.in/">\n'
+              assert marker in s
+              s = s.replace(marker, marker + snippet, 1)
+              p.write_text(s)
+          PY
+          rm .github/workflows/add-favicon.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html .github/workflows/add-favicon.yml
+          git commit -m "Add favicon links to index.html"
+          git push
